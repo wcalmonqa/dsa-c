@@ -34,7 +34,7 @@ make check        # inside the container
 
 **Mac native:** `make bench` only; untested; Apple clang `-std=c23` depends on the Xcode version (if it is rejected, try `STD=c2x`).
 
-**CI** runs on every push to `main` and on every pull request: the same steps as `make check`, on amd64 and arm64. Until the arm64 job has passed once, make only amd64 a required check (arm64 is untested on a native runner; LeakSanitizer does not run under emulation).
+**CI** runs on every push to `main` and on every pull request: the same steps as `make check`, on amd64 and arm64. arm64 runs on a native runner: LeakSanitizer does not work under emulation.
 
 ## Make targets
 | Target | What it runs | CI |
