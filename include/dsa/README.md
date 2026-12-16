@@ -2,7 +2,7 @@
 
 **What goes here:** one header per structure or module: `alloc.h`, `slice.h`, `vec.h`, `arena.h`, `list.h`, `ring.h`, `pool.h`, `sort.h`, `search.h`, `map.h`, `heap.h`, `rbtree.h`, `btree.h`, `graph.h`, … Users include them as `#include <dsa/vec.h>` (`-Iinclude`).
 
-**Filled by:** L0 onwards, one header per build row. `alloc.h` (the `dsa_allocator` interface) comes first, in L0: the harness's counting and failing allocators (row H) implement it. Empty now.
+**Filled by:** L0 onwards, one header per build row. `alloc.h` (the `dsa_allocator` interface) and `counters.h` (cost counters) come first, in L0: the harness's counting and failing allocators (row H) implement it. Empty now.
 
 **Spec:** hub `docs/dsa/library.md` § API conventions (summarised in the root README).
 

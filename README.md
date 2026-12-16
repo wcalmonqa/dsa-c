@@ -55,7 +55,7 @@ make check        # inside the container
 
 **Variables:**
 - `CONVERSION_ERRORS=0|1`: default 0 keeps `-Wconversion`/`-Wsign-conversion` as warnings (Phases 0–1). Set it to 1 when the Phase 0 retro agrees.
-- `FIXED_SEEDS` (default `1`): the pinned seeds, space-separated decimals.
+- `FIXED_SEEDS` (default `1 2 3`): the pinned seeds, space-separated decimals.
 - `SEED=<n>`: also replays `test`, `test-asan` and `problems`. Pass it on the make command line; a `SEED` from the environment is an error.
 - `TEST_TIMEOUT` (default `120`): seconds before a test binary is stopped and reported as a timeout.
 - `CC` (default `clang`): `CC=gcc` needs GCC 14 or later (C23 and `<stdckdint.h>`).
@@ -65,7 +65,7 @@ make check        # inside the container
 - It discovers sources by path and file prefix, so adding a structure, test or problem needs no Makefile edit. `layout-check` fails on any `.c` or `.h` file that would never be built, and says where it belongs.
 - Variants: `build/dev/` (`-O0 -g`, counters on), `build/asan/` (`-O1` + ASan + UBSan, counters on), `build/bench/` (`-O2`, `NDEBUG`, counters off). Objects rebuild when the flags or the compiler change.
 - Test and problem binaries link the library and harness object files directly.
-- Make sets `DSA_SEED` for every test binary; a failure prints `replay: DSA_SEED=<n> ./build/asan/...`. The harness that reads it is row H (BL-01); until then it is set but unused.
+- Make sets `DSA_SEED` for every test binary. The harness prints one `DSA-FAIL … replay: DSA_SEED=<n> DSA_REPLAY=<prop>:<hex|case=i> <binary>` line per failing property (hub `docs/dsa/harness-spec.md` §4). A `stat_` failure replays by running the binary directly; `make test-props SEED=<n>` skips `stat_`. A crash has no `DSA-FAIL` line: Make's own `FAIL … replay:` line reproduces it.
 - Toolchain: Clang 18 and GNU Make 4.3 from the pinned `ubuntu:24.04` image.
 
 ## Layout
@@ -73,7 +73,7 @@ make check        # inside the container
 include/dsa/        public headers (alloc.h first, in L0)
 src/<structure>/    implementations + invariant checkers
 harness/            property harness and problem kit (row H)
-tests/<structure>/  unit_ prop_ cost_ alloc_ stat_ tests, one binary each
+tests/<structure>/  unit_ prop_ cost_ alloc_ stat_ tests, one binary each; optional private <name>.h
 bench/<structure>/  predictions.md first, benchmarks, measurement records
 problems/L<n>/      L<n>-P<nn>-<slug>/ per catalogue problem; _template/ to copy
 notes/              topic notes (card first); tradeoffs/T1-T3

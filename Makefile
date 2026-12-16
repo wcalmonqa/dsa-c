@@ -70,15 +70,15 @@ export UBSAN_OPTIONS ?= print_stacktrace=1
 
 # ---------------------------------------------------------------------------
 # Seeds. Every test process gets DSA_SEED (an unsigned decimal that fits in
-# uint64_t) in its environment. The harness (row H, BL-01) reads it, seeds its
-# PRNG and prints it on every failure. Until the harness exists, nothing reads it.
+# uint64_t) in its environment. The harness reads it and prints it in every
+# DSA-FAIL line (contract: hub docs/dsa/harness-spec.md section 4).
 #   SEED unset    fixed mode: each seed in FIXED_SEEDS
 #   SEED=<n>      replay: that seed only
 #   SEED=random   test-props only: a fresh seed from /dev/urandom, printed first
 # SEED is read from the make command line only: a SEED left exported in your
 # shell would silently change which seeds run, so it is an error.
 # ---------------------------------------------------------------------------
-FIXED_SEEDS ?= 1
+FIXED_SEEDS ?= 1 2 3
 SEED        ?=
 ifneq ($(filter environment%,$(origin SEED)),)
 $(error SEED=$(SEED) comes from your shell environment. Pass it on the make command line instead (make test-props SEED=<n>) and run `unset SEED`)
@@ -140,7 +140,7 @@ LAYOUT_FILES   := $(sort $(shell find src harness include tests bench problems -
 STRAY_SRC      := $(filter-out $(DSA_SRCS) $(wildcard src/*/*.h),$(filter src/%,$(LAYOUT_FILES)))
 STRAY_HARNESS  := $(filter-out $(HARNESS_SRCS) $(wildcard harness/*.h),$(filter harness/%,$(LAYOUT_FILES)))
 STRAY_INCLUDE  := $(filter-out $(wildcard include/dsa/*.h),$(filter include/%,$(LAYOUT_FILES)))
-STRAY_TESTS    := $(filter-out $(ALL_TESTS),$(filter tests/%,$(LAYOUT_FILES)))
+STRAY_TESTS    := $(filter-out $(ALL_TESTS) $(wildcard tests/*/*.h),$(filter tests/%,$(LAYOUT_FILES)))
 STRAY_BENCH    := $(filter-out $(BENCH_SRCS),$(filter bench/%,$(LAYOUT_FILES)))
 STRAY_PROBLEMS := $(call no_underscore,$(filter-out $(wildcard problems/L*/L*-P*-*/*.[ch]),$(filter problems/%,$(LAYOUT_FILES))))
 
@@ -223,7 +223,7 @@ layout-check:
 	for f in $(STRAY_INCLUDE); do bad=1; \
 	  echo "layout-check: $$f: public headers are include/dsa/<name>.h; .c files go in src/<structure>/"; done; \
 	for f in $(STRAY_TESTS); do bad=1; \
-	  echo "layout-check: $$f: a test is tests/<structure>/<kind>_<name>.c, kind = unit prop cost alloc stat; shared test code goes in harness/"; done; \
+	  echo "layout-check: $$f: a test is tests/<structure>/<kind>_<name>.c, kind = unit prop cost alloc stat; private headers tests/<structure>/<name>.h are allowed; shared test code goes in harness/"; done; \
 	for f in $(STRAY_BENCH); do bad=1; \
 	  echo "layout-check: $$f: a benchmark is bench/<structure>/<name>.c, one file per binary; shared code goes in harness/"; done; \
 	for f in $(STRAY_PROBLEMS); do bad=1; \

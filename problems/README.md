@@ -18,16 +18,16 @@
 |---|---|
 | `README.md` | From `_template/`: link, own paraphrase, constraints, prediction (written before solving), attempt log |
 | `solution.c` | Uses the library's structures up to level n only; no hidden structures; takes `const dsa_allocator *` |
-| `oracle.c` | Brute force, obviously correct, small inputs only. Required for Medium and Hard; optional for Easy and build-backed problems |
-| `test.c` | Medium/Hard: harness property test where the oracle accepts the output (equal, equal after sort, or a validator), plus edge cases. Easy and build-backed: a table-driven test with ≥ 8 cases. All: one fixed-input run under the counting allocator that asserts the README's predicted allocation count and peak bytes |
+| `oracle.c` | Brute force, obviously correct, small inputs only. Required for Medium and Hard, build-backed included; optional for Easy |
+| `test.c` | Medium/Hard: harness property test where the oracle accepts the output (equal, equal after sort, or a validator), plus edge cases. Easy: a table-driven test with ≥ 8 cases. Build-backed: that table on top of its difficulty's checks (hub `docs/dsa/levels/README.md` § Problem checks by category). All: one fixed-input run under the counting allocator that asserts the README's predicted allocation count and peak bytes |
 | `NOTE.md` | From `_template/`: the four lines and the hints line |
 
-`test.c` uses the harness API and the problem kit, which row H defines (BL-01). The template therefore ships no `.c` files.
+`test.c` uses the harness API and the problem kit (`PROBLEM_PROPERTY`), which row H builds (hub `docs/dsa/harness-spec.md` §13). The template therefore ships no `.c` files.
 
 ## Build
 - `make problems` builds every folder that has a `test.c` from all its `.c` files plus the library and harness objects, under ASan + UBSan, and runs it with `DSA_SEED` set. Folders without `test.c` yet are listed as skipped.
 - Folders or path components starting with `_` (such as `_template`) are never built.
-- A `.c` file outside a correctly named folder fails `make build`. A problem folder may hold a private `.h` next to its `.c` files.
+- A `.c` file outside a correctly named folder fails `make build`. A problem folder may hold a private `.h` next to its `.c` files; don't give it a harness header's name (`-Iharness`).
 
 ## Done
 A problem is done when its test passes under ASan + UBSan, the memory assertion passes, and `NOTE.md` has the four lines plus the hints line. Measuring is optional unless the prediction looked wrong.
