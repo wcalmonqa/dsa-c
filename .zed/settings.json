@@ -1,0 +1,15 @@
+// Zed project settings. The same file is in c-study and dsa-c.
+// D7: AI completion and edit predictions are off in study repos.
+// Keys checked against Zed's docs on 2026-12-15:
+//   show_edit_predictions, edit_predictions.provider: https://zed.dev/docs/ai/edit-prediction
+//   disable_ai: https://zed.dev/docs/ai/quick-start
+// Zed may ignore disable_ai and the provider in PROJECT settings (open issue
+// https://github.com/zed-industries/zed/issues/16156). The README's Editor
+// section has the user-settings fallback and how to check.
+{
+  "show_edit_predictions": false,
+  "edit_predictions": {
+    "provider": "none"
+  },
+  "disable_ai": true
+}

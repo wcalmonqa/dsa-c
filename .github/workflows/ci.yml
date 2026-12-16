@@ -1,0 +1,84 @@
+# CI for DSA-C. Every step runs one Make target; `make check` runs the same
+# steps in the same order locally. Difference: `make check` stops at the first
+# failing step, while CI runs every test step once build passes and reports each one.
+# Steps: a toolchain smoke step, then the library spec's CI table: build,
+# test (ASan + UBSan), props-fixed, props-random (seed printed), problems.
+# The optional fuzz job is omitted for now (valve 1). Benchmarks never run in CI.
+# The image is pinned by digest, but apt installs whatever versions Ubuntu 24.04
+# currently ships, so clang and the other packages float with point updates
+# (DECISIONS.md).
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # A newer push cancels an older run, except on main (every main commit gets a result).
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  check:
+    name: check (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # amd64 matches Codespaces; arm64 matches the local Podman container on
+        # Apple Silicon (char is unsigned there; alignment and UB can surface differently).
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    container:
+      # ubuntu:24.04, pinned by index digest (multi-arch: amd64 + arm64)
+      image: ubuntu:24.04@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391
+      # Same privileges as .devcontainer/: LeakSanitizer and ASan's
+      # re-exec without ASLR need ptrace and personality().
+      options: --cap-add=SYS_PTRACE --security-opt seccomp=unconfined
+    env:
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      # llvm-18 provides llvm-symbolizer (function names and file:line in sanitizer
+      # reports). git and ca-certificates let actions/checkout clone with git.
+      - name: Install toolchain (minimal subset of .devcontainer/Dockerfile)
+        run: |
+          apt-get -o Acquire::Retries=3 update
+          apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
+            clang libclang-rt-18-dev llvm-18 make git ca-certificates
+
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: smoke (toolchain)
+        run: make smoke
+
+      - name: build (-Werror build check)
+        id: build
+        run: make build
+
+      - name: test (unit + property, ASan + UBSan)
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: make test-asan
+
+      - name: props-fixed (pinned seeds, statistical assertions included)
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: make test-props SEED=
+
+      - name: props-random (fresh seed, printed; statistical assertions excluded)
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: make test-props SEED=random
+
+      - name: problems (ASan + UBSan)
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: make problems

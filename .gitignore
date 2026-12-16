@@ -1,0 +1,27 @@
+# Build outputs (everything the Makefile produces lives in build/)
+/build/
+*.o
+*.a
+*.d
+a.out
+
+# Crash and tool dumps (copy the numbers you need into the measurement record)
+core
+core.*
+vgcore.*
+perf.data
+perf.data.old
+cachegrind.out.*
+callgrind.out.*
+massif.out.*
+*.profraw
+
+# Editors and OS
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini

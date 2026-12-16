@@ -1,0 +1,6 @@
+{
+  "name": "systems-lab",
+  "build": { "dockerfile": "Dockerfile" },
+  "capAdd": ["SYS_PTRACE"],
+  "securityOpt": ["seccomp=unconfined"]
+}
