@@ -30,6 +30,8 @@ make check        # inside the container
 ```
 `SYS_PTRACE` and `seccomp=unconfined` let gdb attach and sanitizers disable ASLR. They weaken isolation, so use them only for own code.
 
+Zed can also open the repo in this container ([Dev Containers](https://zed.dev/docs/dev-containers)); with Podman, set `"use_podman": true` in your Zed **user** settings, or Zed looks for the `docker` CLI.
+
 If an ASan run aborts at start with "Shadow memory range interleaves with an existing memory mapping", the host kernel's address randomisation (`vm.mmap_rnd_bits` above 28) is more than clang 18's ASan supports; the code is not at fault. Run `setarch "$(uname -m)" -R make check` (randomisation off for that command), or set `sudo sysctl vm.mmap_rnd_bits=28` on a host you control. Seen on WSL 2 (x86-64).
 
 **Codespaces (x86-64).** Open the repo in a codespace (2-core); it builds the same `.devcontainer/`. Use it for correctness only, never for benchmarks. Stop it when idle and push a WIP branch at the end of a slot.
